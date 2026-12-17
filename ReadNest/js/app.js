@@ -38,6 +38,24 @@ const dialog = document.querySelector("#book-dialog");
 const dialogBody = document.querySelector("#dialog-body");
 const toastBox = document.querySelector("#toast");
 
+/* ---------- F1 · Chế độ tối (Dark Mode) ---------- */
+const THEME_KEY = "readnest.theme";
+const themeToggle = document.querySelector("#theme-toggle");
+
+function applyTheme(theme) {
+  const isDark = theme === "dark";
+  document.body.classList.toggle("dark", isDark);
+  themeToggle.textContent = isDark ? "☀️ Sáng" : "🌙 Tối";
+}
+
+applyTheme(localStorage.getItem(THEME_KEY) || "light");
+
+themeToggle.addEventListener("click", () => {
+  const nextTheme = document.body.classList.contains("dark") ? "light" : "dark";
+  localStorage.setItem(THEME_KEY, nextTheme);
+  applyTheme(nextTheme);
+});
+
 /* ---------- BƯỚC 06 · Hàm tiện ích: toán tử, điều kiện, chuỗi ---------- */
 // Chống chèn HTML: mọi dữ liệu người dùng nhập đều đi qua hàm này trước khi vào innerHTML
 function escapeHTML(text) {

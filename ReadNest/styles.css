@@ -151,3 +151,43 @@ output { color: var(--accent); font-weight: 700; }
   .form-grid { grid-template-columns: 1fr; }
   .section-head { flex-direction: column; }
 }
+
+.sidebar .btn-theme {
+  width: 100%;
+  justify-content: center;
+  border-color: rgba(255, 255, 255, .25);
+  color: #efe7dc;
+}
+.sidebar .btn-theme:hover {
+  background: rgba(255, 255, 255, .08);
+  color: #fff;
+}
+body.dark {
+  --bg: #141210;
+  --panel: #1f1c18;
+  --ink: #f3ede4;
+  --muted: #a69c8f;
+  --line: #332e27;
+}
+body.dark .book-card,
+body.dark .chip,
+body.dark .selects select,
+body.dark .field input[type=text],
+body.dark .field input[type=number],
+body.dark .field select,
+body.dark .field textarea,
+body.dark .card-actions button,
+body.dark .explore-list li {
+  background: #28241f;
+  color: var(--ink);
+  border-color: var(--line);
+}
+body.dark .chip.active {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+}
+body.dark code {
+  background: #2f2a24;
+  color: #f3ede4;
+}
