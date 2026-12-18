@@ -233,6 +233,23 @@ async function loadBooks() {
   }
 }
 
+/* ---------- F3 · Phím tắt / để tìm kiếm, Esc để xóa từ khóa ---------- */
+document.addEventListener("keydown", (event) => {
+  const isTyping = ["INPUT", "TEXTAREA", "SELECT"].includes(document.activeElement.tagName);
+
+  if (event.key === "/" && !isTyping) {
+    event.preventDefault();
+    searchInput.focus();
+  }
+
+  if (event.key === "Escape" && document.activeElement === searchInput && searchInput.value !== "") {
+    searchInput.value = "";
+    filters.keyword = "";
+    renderBooks();
+    toast("Đã xóa từ khóa tìm kiếm");
+  }
+});
+
 /* ---------- BƯỚC 14 · localStorage: dữ liệu còn nguyên sau khi tải lại trang ---------- */
 function saveBooks() {
   localStorage.setItem(STORAGE_KEY, JSON.stringify(books));
