@@ -341,22 +341,27 @@ function updateReadingProgress(book, value) {
   refresh();
 }
 
-/* ---------- BƯỚC 20 · Cập nhật và xóa phần tử trong mảng ---------- */
-function cycleStatus(book) {
-  const next = STATUS_ORDER[(STATUS_ORDER.indexOf(book.status) + 1) % STATUS_ORDER.length];
-  book.status = next;
-  if (next === "done") book.pagesRead = book.pages;
-  if (next === "want") book.pagesRead = 0;
-  refresh();
-  toast(`“${book.title}” → ${STATUS_LABELS[next]}`);
-}
+/* ---------- F7 · Lưu bản sao và hỗ trợ hoàn tác xóa ---------- */
+let lastDeleted = null;
 
 function deleteBook(book) {
   const ok = confirm(`Xóa “${book.title}” khỏi tủ sách?`);
   if (!ok) return;
+
+  const index = books.findIndex((b) => b.id === book.id);
+  if (index === -1) return;
+
+  lastDeleted = { book: { ...book }, index };
   books = books.filter((b) => b.id !== book.id);
   refresh();
-  toast("Đã xóa 1 cuốn sách");
+
+  toast(`Đã xóa “${book.title}”`, () => {
+    if (!lastDeleted) return;
+    books.splice(lastDeleted.index, 0, lastDeleted.book);
+    lastDeleted = null;
+    refresh();
+    toast("Đã khôi phục sách về tủ!");
+  });
 }
 
 /* ---------- BƯỚC 21 · Hộp thoại chi tiết với <dialog> ---------- */
@@ -506,13 +511,31 @@ form.addEventListener("reset", () => {
   });
 });
 
-/* ---------- BƯỚC 27 · Thông báo toast tự ẩn ---------- */
+/* ---------- BƯỚC 27 + F7 · Thông báo toast tự ẩn & nút Hoàn tác ---------- */
 let toastTimer;
-function toast(message) {
-  toastBox.textContent = message;
+
+function toast(message, undoAction = null) {
   toastBox.hidden = false;
   clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => (toastBox.hidden = true), 2500);
+
+  if (undoAction) {
+    toastBox.innerHTML = `
+      <span>${escapeHTML(message)}</span>
+      <button type="button" id="undo-btn" class="btn-undo">Hoàn tác</button>
+    `;
+    document.querySelector("#undo-btn").addEventListener("click", () => {
+      undoAction();
+      toastBox.hidden = true;
+      clearTimeout(toastTimer);
+    });
+    toastTimer = setTimeout(() => {
+      toastBox.hidden = true;
+      lastDeleted = null;
+    }, 5000);
+  } else {
+    toastBox.textContent = message;
+    toastTimer = setTimeout(() => (toastBox.hidden = true), 2500);
+  }
 }
 
 /* ---------- BƯỚC 28 + 29 · Gọi Public API: Open Library ---------- */
