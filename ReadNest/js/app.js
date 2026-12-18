@@ -103,6 +103,13 @@ function createBookCard(book) {
           <span class="stars" title="${book.rating}/5">${renderStars(book.rating)}</span>
         </div>
         <div class="progress" title="Tiến độ ${progress}%"><span style="width:${progress}%"></span></div>
+        ${book.status === "reading"
+          ? `<div class="progress-edit">
+           <input type="number" class="page-input" min="0" max="${book.pages}" value="${book.pagesRead}" aria-label="Số trang đã đọc">
+           <span>/ ${book.pages}</span>
+           <button type="button" class="btn-small" data-action="save-pages">Lưu</button>
+         </div>`
+          : ""}
       </div>
       <div class="card-actions">
         <button type="button" data-action="detail">Chi tiết</button>
@@ -283,9 +290,29 @@ grid.addEventListener("click", (event) => {
   const action = button.dataset.action;
   if (action === "detail") openDetail(book);
   else if (action === "status") cycleStatus(book);
+  else if (action === "save-pages") {
+    const input = card.querySelector(".page-input");
+    updateReadingProgress(book, Number(input.value));
+  }
   else if (action === "edit") startEdit(book);
   else if (action === "delete") deleteBook(book);
 });
+
+/* ---------- F2 · Cập nhật tiến độ đọc bằng ô nhập số trang ---------- */
+function updateReadingProgress(book, value) {
+  if (!Number.isInteger(value) || value < 0) {
+    toast("Số trang phải là số nguyên từ 0 trở lên!");
+    return;
+  }
+  book.pagesRead = Math.min(book.pages, value);
+  if (book.pagesRead >= book.pages) {
+    book.status = "done";
+    toast(`Chúc mừng! Bạn đã đọc xong “${book.title}”`);
+  } else {
+    toast(`“${book.title}”: ${book.pagesRead}/${book.pages} trang (${getProgress(book)}%)`);
+  }
+  refresh();
+}
 
 /* ---------- BƯỚC 20 · Cập nhật và xóa phần tử trong mảng ---------- */
 function cycleStatus(book) {
