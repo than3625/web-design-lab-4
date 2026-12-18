@@ -266,10 +266,20 @@ function loadFromStorage() {
   }
 }
 
-/* ---------- BƯỚC 15 · Sự kiện input: tìm kiếm ngay khi gõ ---------- */
+/* ---------- F4 · Tìm kiếm có debounce 300ms ---------- */
+let searchTimer;
+
 searchInput.addEventListener("input", (event) => {
-  filters.keyword = event.target.value;
-  renderBooks();
+  const value = event.target.value;
+  clearTimeout(searchTimer);
+
+  showState("loading", "Đang tìm…");
+  grid.innerHTML = "";
+
+  searchTimer = setTimeout(() => {
+    filters.keyword = value;
+    renderBooks();
+  }, 300);
 });
 
 /* ---------- BƯỚC 16 · Sự kiện click trên nhóm nút lọc (event delegation) ---------- */
